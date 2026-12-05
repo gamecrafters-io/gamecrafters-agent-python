@@ -1,0 +1,125 @@
+# Publishes gamecrafters-agents to PyPI, then a GitHub Release, for each v*
+# tag. PyPI authenticates the publish through OIDC trusted publishing, so the
+# PyPI organization (or project) must trust this workflow first:
+#
+#   PyPI Project Name: gamecrafters-agents
+#   Owner:             gamecrafters-io
+#   Repository name:   gamecrafters-agents-python
+#   Workflow name:     cd.yml
+#   Environment name:  pypi
+name: Continuous deployment
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Check release
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build distributions
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.14'
+          # Avoid restoring any cached state when building release artifacts.
+          enable-cache: false
+
+      - name: Check the tag matches the package version
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          package_version="$(uv version --short)"
+          if [[ "${VERSION}" != "v${package_version}" ]]; then
+            printf '::error::Tag %s does not match package version %s.\n' \
+              "${VERSION}" "${package_version}" >&2
+            exit 1
+          fi
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/gamecrafters-agents
+    permissions:
+      contents: read
+      # Lets PyPI trade this run's OIDC token for a short-lived publish token
+      # and sign PEP 740 provenance attestations.
+      id-token: write
+    steps:
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - name: Check whether version is already on PyPI
+        id: check
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          version="${VERSION#v}"
+          if curl -fsSL "https://pypi.org/pypi/gamecrafters-agents/${version}/json" >/dev/null 2>&1; then
+            echo "::notice::gamecrafters-agents==${version} is already on PyPI, so it isn't published again."
+            echo "already_published=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "already_published=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Generate PEP 740 provenance attestations
+        if: steps.check.outputs.already_published != 'true'
+        uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+
+      - name: Publish gamecrafters-agents
+        if: steps.check.outputs.already_published != 'true'
+        run: uv publish --trusted-publishing always
+
+  release:
+    name: Publish GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish GitHub Release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          args=(--verify-tag --generate-notes --title "${VERSION}")
+          if [[ "${VERSION}" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "${VERSION}" "${args[@]}"
