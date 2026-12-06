@@ -6,8 +6,8 @@ from google import genai
 from google.genai.interactions import Interaction
 from pydantic import BaseModel
 from typing import Any
-from agents import Agent, AssistantMessage, PydanticOutputParser, SystemMessage, TokenUsage, ToolCall, ToolMessage, UserMessage, tool
-from agents.google import LLM, ToolOutputParser, convert_messages, convert_tool, convert_usage
+from agent import Agent, AssistantMessage, PydanticOutputParser, SystemMessage, TokenUsage, ToolCall, ToolMessage, UserMessage, tool
+from agent.google import LLM, ToolOutputParser, convert_messages, convert_tool, convert_usage
 
 @tool
 def add(a: int, b: int) -> int:

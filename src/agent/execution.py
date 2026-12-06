@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from .agents import Agent, AgentState
+from .agent import Agent, AgentState
 from .messages import BaseMessage
 
 @dataclass

@@ -1,4 +1,4 @@
-from .agents import Agent, AgentState, PROVIDERS, parse_model
+from .agent import Agent, AgentState, PROVIDERS, parse_model
 from .documents import Corpus, Document
 from .evaluation import AgentEvaluator, EvaluationResult, JudgeEvaluation, QualityControlMetrics, SystemMetrics, TaskCompletionMetrics, TestCase, ToolInteractionMetrics
 from .execution import RunResult, Runner

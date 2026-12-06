@@ -570,7 +570,7 @@ wheels = [
 ]
 
 [[package]]
-name = "gamecrafters-agents"
+name = "gamecrafters-agent"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

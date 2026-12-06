@@ -1,10 +1,10 @@
-# Publishes gamecrafters-agents to PyPI, then a GitHub Release, for each v*
+# Publishes gamecrafters-agent to PyPI, then a GitHub Release, for each v*
 # tag. PyPI authenticates the publish through OIDC trusted publishing, so the
 # PyPI organization (or project) must trust this workflow first:
 #
-#   PyPI Project Name: gamecrafters-agents
+#   PyPI Project Name: gamecrafters-agent
 #   Owner:             gamecrafters-io
-#   Repository name:   gamecrafters-agents-python
+#   Repository name:   gamecrafters-agent-python
 #   Workflow name:     cd.yml
 #   Environment name:  pypi
 name: Continuous deployment
@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/gamecrafters-agents
+      url: https://pypi.org/p/gamecrafters-agent
     permissions:
       contents: read
       # Lets PyPI trade this run's OIDC token for a short-lived publish token
@@ -90,8 +90,8 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           version="${VERSION#v}"
-          if curl -fsSL "https://pypi.org/pypi/gamecrafters-agents/${version}/json" >/dev/null 2>&1; then
-            echo "::notice::gamecrafters-agents==${version} is already on PyPI, so it isn't published again."
+          if curl -fsSL "https://pypi.org/pypi/gamecrafters-agent/${version}/json" >/dev/null 2>&1; then
+            echo "::notice::gamecrafters-agent==${version} is already on PyPI, so it isn't published again."
             echo "already_published=true" >> "${GITHUB_OUTPUT}"
           else
             echo "already_published=false" >> "${GITHUB_OUTPUT}"
@@ -101,7 +101,7 @@ jobs:
         if: steps.check.outputs.already_published != 'true'
         uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
 
-      - name: Publish gamecrafters-agents
+      - name: Publish gamecrafters-agent
         if: steps.check.outputs.already_published != 'true'
         run: uv publish --trusted-publishing always
 

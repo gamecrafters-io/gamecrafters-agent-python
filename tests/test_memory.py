@@ -1,8 +1,8 @@
 import asyncio
 import pytest
 from typing import Any
-from agents import Agent, AssistantMessage, SessionNotFoundError, ShortTermMemory, SystemMessage, UserMessage
-from agents.agents import PROVIDERS
+from agent import Agent, AssistantMessage, SessionNotFoundError, ShortTermMemory, SystemMessage, UserMessage
+from agent.agent import PROVIDERS
 
 def test_default_session_exists_on_creation():
     memory = ShortTermMemory()

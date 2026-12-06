@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ValidationError
 from typing import Any, cast
-from .agents import AgentState, PROVIDERS, parse_model
+from .agent import AgentState, PROVIDERS, parse_model
 from .llm import LLM
 from .messages import AssistantMessage, BaseMessage, ToolCall
 from .parsers import PydanticOutputParser

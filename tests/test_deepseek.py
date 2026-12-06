@@ -5,9 +5,9 @@ import pytest
 from openai.types.chat import ChatCompletion
 from pydantic import BaseModel
 from typing import Any
-from agents import Agent, AssistantMessage, PydanticOutputParser, SystemMessage, TokenUsage, ToolCall, ToolMessage, UserMessage, tool
-from agents.agents import PROVIDERS
-from agents.deepseek import LLM, ToolOutputParser, convert_messages, convert_tool, convert_usage
+from agent import Agent, AssistantMessage, PydanticOutputParser, SystemMessage, TokenUsage, ToolCall, ToolMessage, UserMessage, tool
+from agent.agent import PROVIDERS
+from agent.deepseek import LLM, ToolOutputParser, convert_messages, convert_tool, convert_usage
 
 @tool
 def add(a: int, b: int) -> int:

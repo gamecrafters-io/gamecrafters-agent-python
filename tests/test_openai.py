@@ -1,8 +1,8 @@
 import asyncio
 import json
 from typing import Any
-from agents import AssistantMessage, SystemMessage, ToolCall, ToolMessage, UserMessage, tool
-from agents.openai import LLM, ToolOutputParser, convert_messages, convert_tool
+from agent import AssistantMessage, SystemMessage, ToolCall, ToolMessage, UserMessage, tool
+from agent.openai import LLM, ToolOutputParser, convert_messages, convert_tool
 
 @tool
 def add(a: int, b: int) -> int:
