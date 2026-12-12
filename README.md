@@ -12,6 +12,7 @@
 [![PyPI][pypi-shield]][pypi-url]
 [![Python][python-shield]][pypi-url]
 [![Issues][issues-shield]][issues-url]
+[![License][license-shield]][pypi-url]
 
   <p>
     <a href="#usage">Usage</a>
@@ -57,6 +58,7 @@
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#contact">Contact</a></li>
+    <li><a href="#license">License</a></li>
   </ol>
 </details>
 
@@ -604,9 +606,16 @@ GameCrafters: [support@gamecrafters.io](mailto:support@gamecrafters.io)
 
 [Back to top](#readme-top)
 
+## License
+
+This project is licensed under the MIT License.
+
+[Back to top](#readme-top)
+
 [genai]: https://github.com/gamecrafters-io/gamecrafters-genai-python
 [pypi-shield]: https://img.shields.io/pypi/v/gamecrafters-agent.svg?style=for-the-badge
 [pypi-url]: https://pypi.org/project/gamecrafters-agent/
 [python-shield]: https://img.shields.io/badge/python-3.14%2B-blue.svg?style=for-the-badge
 [issues-shield]: https://img.shields.io/github/issues/gamecrafters-io/gamecrafters-agent-python.svg?style=for-the-badge
 [issues-url]: https://github.com/gamecrafters-io/gamecrafters-agent-python/issues
+[license-shield]: https://img.shields.io/pypi/l/gamecrafters-agent.svg?style=for-the-badge

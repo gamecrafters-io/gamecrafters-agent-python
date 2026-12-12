@@ -3,6 +3,8 @@ name = "gamecrafters-agent"
 version = "0.0.1"
 description = "AI agents on gamecrafters-genai: tool loops, built-in and MCP tools, policies, streaming, sessions, memory, tracing, evaluation and workflows."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "GameCrafters", email = "support@gamecrafters.io" }
 ]
