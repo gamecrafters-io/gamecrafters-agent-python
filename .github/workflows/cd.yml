@@ -90,8 +90,10 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           version="${VERSION#v}"
-          if curl -fsSL "https://pypi.org/pypi/gamecrafters-agent/${version}/json" >/dev/null 2>&1; then
-            echo "::notice::gamecrafters-agent==${version} is already on PyPI, so it isn't published again."
+          url="https://pypi.org/pypi/gamecrafters-agent/${version}/json"
+          if curl -fsSL "${url}" >/dev/null 2>&1; then
+            notice="gamecrafters-agent==${version} is already on PyPI"
+            echo "::notice::${notice}, so it isn't published again."
             echo "already_published=true" >> "${GITHUB_OUTPUT}"
           else
             echo "already_published=false" >> "${GITHUB_OUTPUT}"

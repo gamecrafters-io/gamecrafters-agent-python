@@ -1,21 +1,28 @@
 [project]
 name = "gamecrafters-agent"
 version = "0.0.1"
-description = ""
+description = "AI agents on gamecrafters-genai: tool loops, built-in and MCP tools, policies, streaming, sessions, memory, tracing, evaluation and workflows."
 readme = "README.md"
 authors = [
     { name = "GameCrafters", email = "support@gamecrafters.io" }
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=1.0.0",
-    "chromadb>=1.5.9",
-    "google-genai>=2.25.0",
-    "httpx2>=2.12.0",
-    "openai>=3.3.1",
-    "pdfplumber>=0.11.10",
-    "pydantic>=2.13.4",
-    "pytest>=9.1.1",
+    "gamecrafters-genai[all]>=0.0.3",
+    "httpx2>=2.18.1",
+    "pydantic>=2.14.4",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.3.10",
+]
+opentelemetry = [
+    "opentelemetry-api>=1.46.1",
+]
+mcp = [
+    "anyio>=4.16.0",
+    "mcp>=2.3.0",
 ]
 
 [build-system]
@@ -23,4 +30,53 @@ requires = ["uv_build>=0.10.4,<0.11.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "agent"
+module-name = "gamecrafters.sdk"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+markers = [
+    "integration: live tests that call external LLM APIs",
+]
+
+[tool.black]
+line-length = 80
+
+[tool.mypy]
+files = ["src", "tests"]
+# gamecrafters has no __init__.py (it is a namespace package), so mypy must
+# name modules from src: gamecrafters.sdk.agents.runner rather than
+# sdk.agents.runner.
+mypy_path = "src"
+explicit_package_bases = true
+strict = true
+
+[[tool.mypy.overrides]]
+# Tests leave their functions unannotated; mypy still checks their bodies.
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+check_untyped_defs = true
+
+[tool.pylint.format]
+max-line-length = 80
+# As in Google's pylintrc, a module may be as long as it needs to be.
+max-module-lines = 99999
+
+[tool.pylint."messages control"]
+# Google's pylintrc turns off the refactoring checks, such as
+# too-many-arguments and too-few-public-methods.
+disable = ["R"]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "mcp>=2.3.0",
+    "mypy>=2.4.1",
+    "opentelemetry-sdk>=1.46.1",
+    "psycopg[binary]>=3.3.10",
+    "pylint>=4.2.0",
+    "pytest>=9.2.0",
+    "uvicorn>=0.56.0",
+]

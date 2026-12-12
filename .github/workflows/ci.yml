@@ -15,6 +15,22 @@ jobs:
   python:
     name: Python
     runs-on: ubuntu-latest
+    services:
+      # The PostgreSQL session and memory tests run against this database;
+      # without AGENT_TEST_POSTGRES_DSN they skip.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: agent
+          POSTGRES_DB: agent
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agent -d agent"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,7 +46,20 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Run unit tests
+      - name: Check formatting
+        run: uv run --locked black --check src tests
+
+      - name: Check types
+        run: uv run --locked mypy
+
+      - name: Lint
+        run: |
+          uv run --locked pylint src
+          uv run --locked pylint --disable=missing-module-docstring,missing-function-docstring tests
+
+      - name: Run tests
+        env:
+          AGENT_TEST_POSTGRES_DSN: postgresql://agent@127.0.0.1:5432/agent
         run: uv run --locked pytest
 
       - name: Build distributions
