@@ -1,6 +1,6 @@
 [project]
 name = "gamecrafters-agent"
-version = "0.0.1"
+version = "0.0.2"
 description = "AI agents on gamecrafters-genai: tool loops, built-in and MCP tools, policies, streaming, sessions, memory, tracing, evaluation and workflows."
 readme = "README.md"
 license = "MIT"
